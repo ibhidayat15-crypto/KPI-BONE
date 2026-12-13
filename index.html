@@ -1311,10 +1311,12 @@
             const sortBy = document.getElementById('sortSelect')?.value || 'name_asc';
 
             let list = products.filter(item => {
-                if ((Number(item.stock) || 0) <= 0) return false;
+                const numericStock = parseNumberLoose(item.stock, 0);
+                // Sembunyikan stok 0 hanya untuk pengunjung biasa (tetap tampil di Mode Admin untuk pengecekan)
+                if (!isAdminUnlocked && numericStock <= 0) return false;
                 if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
                 if (selectedStock !== 'ALL') {
-                    const status = getStockStatus(item);
+                    const status = getStockStatus({ ...item, stock: numericStock });
                     if (status.code !== selectedStock) return false;
                 }
                 if (searchQuery) {
