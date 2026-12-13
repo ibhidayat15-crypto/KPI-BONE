@@ -426,16 +426,18 @@
                         <div>
                             <h3 class="text-xs font-bold uppercase tracking-wider text-[#d12229]">1. Format Kolom Spreadsheet</h3>
                             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                Gunakan kolom: <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">sku</code>,
-                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">nama</code>,
+                                Mendukung format <strong>Laporan Stok &amp; Harga</strong>:
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">kode_barang</code>,
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">nama_barang</code>,
                                 <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">kategori</code>,
-                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">harga</code>,
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">merek</code>,
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">satuan</code>,
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">harga_beli</code>,
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">harga_jual</code>,
                                 <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">stok</code>,
                                 <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">stok_min</code>,
                                 <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">lokasi</code>,
-                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">spesifikasi</code>,
-                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">deskripsi</code>,
-                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">gambar</code> (URL foto).
+                                <code class="px-1.5 py-0.5 rounded bg-white border border-red-200 text-[#d12229] font-mono">gambar</code>.
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -1684,16 +1686,33 @@
                     norm[normalizeHeaderKey(k)] = row[k];
                 });
 
-                const sku = String(norm.sku || norm.kode || norm.kode_produk || '').trim();
-                const name = String(norm.nama || norm.nama_produk || norm.produk || norm.name || '').trim();
+                const sku = String(norm.kode_barang || norm.sku || norm.kode || norm.kode_produk || '').trim();
+                const name = String(norm.nama_barang || norm.nama || norm.nama_produk || norm.produk || norm.name || '').trim();
                 const category = String(norm.kategori || norm.category || 'Umum').trim() || 'Umum';
-                const price = Math.max(0, parseNumberLoose(norm.harga || norm.price, 0));
+                
+                // Prioritaskan harga_jual jika ada, lalu harga / price
+                const rawPriceVal = norm.harga_jual !== undefined && String(norm.harga_jual).trim() !== ''
+                    ? norm.harga_jual
+                    : (norm.harga !== undefined ? norm.harga : norm.price);
+                const price = Math.max(0, parseNumberLoose(rawPriceVal, 0));
+                
                 const stock = Math.max(0, Math.round(parseNumberLoose(norm.stok || norm.stock || norm.qty || norm.jumlah, 0)));
                 const minStock = Math.max(0, Math.round(parseNumberLoose(norm.stok_min || norm.min_stok || norm.minstock, 5)));
                 const location = String(norm.lokasi || norm.rak || norm.location || 'Gudang Utama').trim() || 'Gudang Utama';
                 const description = String(norm.deskripsi || norm.description || norm.keterangan || '').trim();
                 const image = String(norm.gambar || norm.foto || norm.image || norm.image_url || norm.url_gambar || '').trim();
-                const specs = parseSpecsString(norm.spesifikasi || norm.specs || norm.spec);
+                
+                let specs = parseSpecsString(norm.spesifikasi || norm.specs || norm.spec);
+                // Otomatis masukkan kolom tambahan laporan (Merek, Satuan, Harga Beli) ke spesifikasi
+                if (norm.merek && String(norm.merek).trim() !== '') {
+                    specs.push({ key: 'Merek', value: String(norm.merek).trim() });
+                }
+                if (norm.satuan && String(norm.satuan).trim() !== '') {
+                    specs.push({ key: 'Satuan', value: String(norm.satuan).trim() });
+                }
+                if (norm.harga_beli !== undefined && String(norm.harga_beli).trim() !== '') {
+                    specs.push({ key: 'Harga Beli', value: formatRupiah(parseNumberLoose(norm.harga_beli, 0)) });
+                }
 
                 if (!sku && !name) return;
 
@@ -1706,7 +1725,7 @@
                     sku: sku || `SKU-IMP-${Date.now().toString().slice(-4)}-${index + 1}`,
                     name: name || (existingBySku ? existingBySku.name : `Produk ${sku}`),
                     category: category || (existingBySku ? existingBySku.category : 'Umum'),
-                    price: norm.harga !== undefined && String(norm.harga).trim() !== '' ? price : (existingBySku ? existingBySku.price : 0),
+                    price: rawPriceVal !== undefined && String(rawPriceVal).trim() !== '' ? price : (existingBySku ? existingBySku.price : 0),
                     stock,
                     minStock: norm.stok_min !== undefined && String(norm.stok_min).trim() !== '' ? minStock : (existingBySku ? existingBySku.minStock : 5),
                     location: norm.lokasi !== undefined && String(norm.lokasi).trim() !== '' ? location : (existingBySku ? existingBySku.location : 'Gudang Utama'),
@@ -1781,14 +1800,56 @@
 
         function fillSamplePasteData() {
             const sample = [
-                'sku\tnama\tkategori\tharga\tstok\tstok_min\tlokasi\tspesifikasi\tdeskripsi\tgambar',
-                'LPT-MDW-001\tmahadewa ProBook 14 OLED\tLaptop\t12499000\t25\t5\tRak A-01\tProsesor: Intel Core Ultra 7 | RAM: 16GB | SSD: 1TB\tUpdate stok masuk batch baru\thttps://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-                'MON-MDW-014\tmahadewa Vision 27" IPS 165Hz\tMonitor\t3150000\t12\t5\tRak B-04\tPanel: 27" IPS 165Hz | Port: HDMI & DP\tPenambahan stok monitor\thttps://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
-                'AUD-MDW-088\tmahadewa Studio Mic USB\tAudio\t790000\t15\t4\tRak C-05\tPola: Cardioid | Koneksi: USB-C | Monitoring: Zero-Latency\tProduk baru dari spreadsheet\thttps://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80'
+                'kode_barang\tnama_barang\tkategori\tmerek\tsatuan\tharga_beli\tharga_jual\tstok\tstok_min\tlokasi\tgambar',
+                'LPT-MDW-001\tmahadewa ProBook 14 OLED\tLaptop\tmahadewa\tUnit\t11000000\t12499000\t25\t5\tRak A-01\thttps://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
+                'MON-MDW-014\tmahadewa Vision 27" IPS 165Hz\tMonitor\tmahadewa\tUnit\t2750000\t3150000\t12\t5\tRak B-04\thttps://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
+                'AUD-MDW-088\tmahadewa Studio Mic USB\tAudio\tmahadewa\tPcs\t650000\t790000\t15\t4\tRak C-05\thttps://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80'
             ].join('\n');
 
             document.getElementById('spreadsheetPasteArea').value = sample;
             parsePastedSpreadsheet();
+        }
+
+        function downloadSpreadsheetTemplate() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Pustaka Excel tidak tersedia.', 'error');
+                return;
+            }
+
+            const templateData = [
+                {
+                    kode_barang: 'LPT-MDW-001',
+                    nama_barang: 'mahadewa ProBook 14 OLED',
+                    kategori: 'Laptop',
+                    merek: 'mahadewa',
+                    satuan: 'Unit',
+                    harga_beli: 11000000,
+                    harga_jual: 12499000,
+                    stok: 20,
+                    stok_min: 5,
+                    lokasi: 'Rak A-01',
+                    gambar: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    kode_barang: 'ACC-MDW-099',
+                    nama_barang: 'mahadewa Mouse Wireless Ergonomic',
+                    kategori: 'Aksesoris',
+                    merek: 'mahadewa',
+                    satuan: 'Pcs',
+                    harga_beli: 210000,
+                    harga_jual: 285000,
+                    stok: 24,
+                    stok_min: 6,
+                    lokasi: 'Rak C-03',
+                    gambar: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80'
+                }
+            ];
+
+            const worksheet = XLSX.utils.json_to_sheet(templateData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Laporan_Stok_dan_Harga');
+            XLSX.writeFile(workbook, `Laporan_Stok_dan_Harga_${getTodayDateString()}.xlsx`);
+            showToast('Template Laporan Stok dan Harga (.xlsx) berhasil diunduh.');
         }
 
         function downloadSpreadsheetTemplate() {
