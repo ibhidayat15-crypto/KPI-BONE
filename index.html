@@ -743,119 +743,8 @@
         const PASSWORD_STORAGE_KEY = 'mahadewa_id_admin_pass_v1';
         const DEFAULT_ADMIN_PASSWORD = 'mahadewa123';
 
-        const INITIAL_PRODUCTS = [
-            {
-                id: 'prd-1',
-                sku: 'LPT-MDW-001',
-                name: 'mahadewa ProBook 14 OLED',
-                category: 'Laptop',
-                price: 12499000,
-                stock: 18,
-                minStock: 5,
-                location: 'Rak A-01',
-                specs: [
-                    { key: 'Prosesor', value: 'Intel Core Ultra 7 155H (16-Core)' },
-                    { key: 'RAM', value: '16GB LPDDR5X 6400MHz' },
-                    { key: 'Penyimpanan', value: '1TB NVMe PCIe Gen4 SSD' },
-                    { key: 'Layar', value: '14" 2.8K OLED 120Hz' }
-                ],
-                description: 'Laptop tipis performa tinggi untuk produktivitas harian, desain grafis ringan, dan mobilitas tinggi.',
-                image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-                updatedAt: '2026-12-01'
-            },
-            {
-                id: 'prd-2',
-                sku: 'MON-MDW-014',
-                name: 'mahadewa Vision 27" IPS 165Hz',
-                category: 'Monitor',
-                price: 3150000,
-                stock: 4,
-                minStock: 5,
-                location: 'Rak B-04',
-                specs: [
-                    { key: 'Ukuran & Panel', value: '27" Full HD Fast IPS' },
-                    { key: 'Refresh Rate', value: '165Hz 1ms' },
-                    { key: 'Color Gamut', value: '99% sRGB' },
-                    { key: 'Port', value: '2x HDMI, 1x DP' }
-                ],
-                description: 'Monitor 27 inci berpanel IPS dengan refresh rate 165Hz dan akurasi warna tajam untuk kerja & gaming.',
-                image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
-                updatedAt: '2026-12-01'
-            },
-            {
-                id: 'prd-3',
-                sku: 'ACC-MDW-029',
-                name: 'mahadewa KeyMech 75 Wireless',
-                category: 'Aksesoris',
-                price: 849000,
-                stock: 32,
-                minStock: 8,
-                location: 'Rak C-02',
-                specs: [
-                    { key: 'Layout', value: '75% Hot-Swappable' },
-                    { key: 'Konektivitas', value: 'Bluetooth 5.1, 2.4GHz, USB-C' },
-                    { key: 'Switch', value: 'Tactile PBT' },
-                    { key: 'Baterai', value: '4000mAh' }
-                ],
-                description: 'Keyboard mekanikal compact 75% hot-swappable dengan koneksi triple-mode dan gasket mount.',
-                image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80',
-                updatedAt: '2026-12-01'
-            },
-            {
-                id: 'prd-4',
-                sku: 'STG-MDW-041',
-                name: 'mahadewa Portable SSD 1TB USB 3.2',
-                category: 'Penyimpanan',
-                price: 1390000,
-                stock: 0,
-                minStock: 6,
-                location: 'Rak C-09',
-                specs: [
-                    { key: 'Kapasitas', value: '1TB' },
-                    { key: 'Kecepatan', value: '1,050 MB/s Read' },
-                    { key: 'Antarmuka', value: 'USB 3.2 Gen 2 Type-C' }
-                ],
-                description: 'SSD eksternal portabel berkecepatan tinggi dengan bodi aluminium tahan benturan.',
-                image: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80',
-                updatedAt: '2026-12-01'
-            },
-            {
-                id: 'prd-5',
-                sku: 'NET-MDW-055',
-                name: 'mahadewa Mesh Wi-Fi 6 AX3000',
-                category: 'Jaringan',
-                price: 1125000,
-                stock: 11,
-                minStock: 4,
-                location: 'Rak D-01',
-                specs: [
-                    { key: 'Standar', value: 'Wi-Fi 6 Dual-Band AX3000' },
-                    { key: 'Kecepatan', value: '2402 Mbps (5GHz) + 574 Mbps (2.4GHz)' },
-                    { key: 'Port', value: '1x WAN + 3x LAN Gigabit' }
-                ],
-                description: 'Router dual-band Wi-Fi 6 berkecepatan hingga 3000 Mbps untuk cakupan sinyal stabil di rumah & kantor.',
-                image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80',
-                updatedAt: '2026-12-01'
-            },
-            {
-                id: 'prd-6',
-                sku: 'PWR-MDW-073',
-                name: 'mahadewa GaN Charger 100W 3-Port',
-                category: 'Daya & Adaptor',
-                price: 529000,
-                stock: 3,
-                minStock: 6,
-                location: 'Rak D-07',
-                specs: [
-                    { key: 'Output', value: '100W PD 3.0 & PPS' },
-                    { key: 'Port', value: '2x USB-C + 1x USB-A' },
-                    { key: 'Teknologi', value: 'GaN III' }
-                ],
-                description: 'Charger ringkas teknologi Gallium Nitride 100W untuk mengisi daya laptop, tablet, dan smartphone sekaligus.',
-                image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80',
-                updatedAt: '2026-12-01'
-            }
-        ];
+        // Data awal dikosongkan agar katalog hanya menampilkan data dari spreadsheet / Google Sheets Anda
+        const INITIAL_PRODUCTS = [];
 
         function formatRupiah(amount) {
             return new Intl.NumberFormat('id-ID', {
@@ -1971,15 +1860,15 @@
                 return;
             }
             openConfirmModal(
-                'Reset Data Awal',
-                'Kembalikan seluruh data katalog dan stok ke data awal mahadewa.id? Perubahan yang telah diimpor akan ditimpa.',
+                'Hapus Semua Data Stok',
+                'Kosongkan seluruh data katalog dan stok yang ada sekarang? Anda dapat mengimpor data baru kembali melalui menu Impor Spreadsheet.',
                 () => {
-                    products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+                    products = [];
                     saveProducts();
                     populateCategoryFilter();
                     renderDashboardStats();
                     renderCatalog();
-                    showToast('Data berhasil dikembalikan ke setelan awal.');
+                    showToast('Seluruh data stok berhasil dikosongkan.');
                 }
             );
         }
