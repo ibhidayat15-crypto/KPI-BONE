@@ -1311,6 +1311,7 @@
             const sortBy = document.getElementById('sortSelect')?.value || 'name_asc';
 
             let list = products.filter(item => {
+                if ((Number(item.stock) || 0) <= 0) return false;
                 if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
                 if (selectedStock !== 'ALL') {
                     const status = getStockStatus(item);
@@ -1850,46 +1851,6 @@
             XLSX.utils.book_append_sheet(workbook, worksheet, 'Laporan_Stok_dan_Harga');
             XLSX.writeFile(workbook, `Laporan_Stok_dan_Harga_${getTodayDateString()}.xlsx`);
             showToast('Template Laporan Stok dan Harga (.xlsx) berhasil diunduh.');
-        }
-
-        function downloadSpreadsheetTemplate() {
-            if (typeof XLSX === 'undefined') {
-                showToast('Pustaka Excel tidak tersedia.', 'error');
-                return;
-            }
-
-            const templateData = [
-                {
-                    sku: 'LPT-MDW-001',
-                    nama: 'mahadewa ProBook 14 OLED',
-                    kategori: 'Laptop',
-                    harga: 12499000,
-                    stok: 20,
-                    stok_min: 5,
-                    lokasi: 'Rak A-01',
-                    spesifikasi: 'Prosesor: Intel Core Ultra 7 155H | RAM: 16GB LPDDR5X | Penyimpanan: 1TB NVMe SSD',
-                    deskripsi: 'Contoh pembaruan stok produk yang sudah ada',
-                    gambar: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'
-                },
-                {
-                    sku: 'ACC-MDW-099',
-                    nama: 'mahadewa Mouse Wireless Ergonomic',
-                    kategori: 'Aksesoris',
-                    harga: 285000,
-                    stok: 24,
-                    stok_min: 6,
-                    lokasi: 'Rak C-03',
-                    spesifikasi: 'DPI: Hingga 4000 DPI | Koneksi: 2.4GHz & Bluetooth | Baterai: AA / USB-C',
-                    deskripsi: 'Contoh produk baru melalui spreadsheet',
-                    gambar: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80'
-                }
-            ];
-
-            const worksheet = XLSX.utils.json_to_sheet(templateData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, 'Stok_mahadewa');
-            XLSX.writeFile(workbook, `template_stok_mahadewa_id_${getTodayDateString()}.xlsx`);
-            showToast('Template spreadsheet (.xlsx) berhasil diunduh.');
         }
 
         function renderSpreadsheetPreview() {
